@@ -1,0 +1,1 @@
+{"scripts":{"dev":"node scripts/dev.mjs","build":"npm run build -w backend && npm run build -w frontend","test":"npm run test -w backend","seed":"npm run seed -w backend","postinstall":"npm run prisma:generate -w backend"},"workspaces":["backend","frontend"]}

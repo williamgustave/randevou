@@ -1,0 +1,46 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite" url = env("DATABASE_URL") }
+
+enum MemberStatus { PROSPECT NOUVEAU ACTIF TRES_ACTIF FUTUR_LEADER A_RISQUE ANCIEN }
+enum AttendanceStatus { PRESENT ABSENT EXCUSE }
+enum ContributionType { ORGANISATION ANIMATION RESPONSABILITE BENEVOLAT COMMUNICATION LOGISTIQUE AUTRE }
+enum PaymentStatus { A_JOUR PARTIEL EN_RETARD }
+enum UserRole { SECRETAIRE ADMIN }
+
+model Member {
+  id Int @id @default(autoincrement())
+  nom String
+  prenom String
+  sexe String
+  dateNaissance DateTime?
+  telephone String?
+  whatsapp String?
+  email String?
+  adresse String?
+  profession String?
+  dateAdhesion DateTime @default(now())
+  statut MemberStatus @default(PROSPECT)
+  statutVerrouille Boolean @default(false)
+  cotisationAJour Boolean @default(false)
+  centresInteret String @default("[]")
+  competences String @default("[]")
+  disponibilites String?
+  observations String?
+  scoreEngagement Int @default(0)
+  scoreLeadership Int @default(0)
+  scoreRisque Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  attendances Attendance[]
+  contributions Contribution[]
+  trainings Training[]
+  payments Payment[]
+  feedbacks Feedback[]
+}
+model Activity { id Int @id @default(autoincrement()) nom String date DateTime type String description String? attendances Attendance[] contributions Contribution[] }
+model Attendance { id Int @id @default(autoincrement()) memberId Int activityId Int date DateTime statut AttendanceStatus observation String? member Member @relation(fields:[memberId], references:[id], onDelete:Cascade) activity Activity @relation(fields:[activityId], references:[id], onDelete:Cascade) }
+model Contribution { id Int @id @default(autoincrement()) memberId Int date DateTime type ContributionType activityId Int? commentaire String? member Member @relation(fields:[memberId], references:[id], onDelete:Cascade) activity Activity? @relation(fields:[activityId], references:[id]) }
+model Training { id Int @id @default(autoincrement()) memberId Int intitule String date DateTime type String organisateur String? observation String? member Member @relation(fields:[memberId], references:[id], onDelete:Cascade) }
+model Payment { id Int @id @default(autoincrement()) memberId Int periode String montantAttendu Float montantPaye Float datePaiement DateTime? soldeRestant Float statut PaymentStatus member Member @relation(fields:[memberId], references:[id], onDelete:Cascade) }
+model Feedback { id Int @id @default(autoincrement()) memberId Int date DateTime contenu String satisfaction Int member Member @relation(fields:[memberId], references:[id], onDelete:Cascade) }
+model User { id Int @id @default(autoincrement()) nom String pinHash String role UserRole @default(SECRETAIRE) }
